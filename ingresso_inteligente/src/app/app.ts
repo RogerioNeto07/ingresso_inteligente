@@ -1,13 +1,18 @@
 import { Component } from '@angular/core';
-import { CheckoutComponent } from './checkout/checkout'; 
+import { RouterOutlet, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CheckoutComponent],
-  templateUrl: './app.component.html',
-  styles: [] 
+  imports: [RouterOutlet, RouterLink],
+  template: `
+    <nav style="background: #333; padding: 15px; display: flex; gap: 15px;">
+      <a routerLink="/home" style="color: white; text-decoration: none; font-weight: bold;">Dashboard</a>
+    </nav>
+
+    <div style="padding: 20px;">
+      <router-outlet></router-outlet>
+    </div>
+  `
 })
-export class AppComponent {
-  title = 'ingresso-inteligente';
-}
+export class AppComponent {}
