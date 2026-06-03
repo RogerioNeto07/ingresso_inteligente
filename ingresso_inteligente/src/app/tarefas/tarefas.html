@@ -1,0 +1,45 @@
+<div style="max-width: 500px; margin: 20px auto; font-family: sans-serif;">
+  <h2>Painel de Tarefas - Angular Conf 2026</h2>
+
+  <form [formGroup]="tarefaForm" (ngSubmit)="onSubmit()" style="display: flex; gap: 10px; margin-bottom: 20px;">
+    <input 
+      type="text" 
+      formControlName="titulo" 
+      placeholder="Nova tarefa (ex: Confirmar buffet)" 
+      style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px;"
+    />
+    <button 
+      type="submit" 
+      [disabled]="tarefaForm.invalid"
+      style="padding: 10px 20px; background-color: purple; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;"
+    >
+      Salvar
+    </button>
+  </form>
+  @if (tarefaForm.get('titulo')?.touched && tarefaForm.get('titulo')?.invalid) {
+    <p style="color: red; margin-top: -15px; font-size: 14px;">O título da tarefa é obrigatório!</p>
+  }
+
+  <hr>
+
+  <h3>Lista de Atividades</h3>
+  <ul style="list-style: none; padding: 0;">
+    @for (tarefa of tarefas(); track tarefa.id) {
+      <li style="padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+        <span [style.textDecoration]="tarefa.concluida ? 'line-through' : 'none'">
+          {{ tarefa.titulo }}
+        </span>
+        <small [style.color]="tarefa.concluida ? 'green' : 'orange'">
+          {{ tarefa.concluida ? 'Concluída' : 'Pendente' }}
+        </small>
+      </li>
+    } @empty {
+      <p>Nenhuma tarefa cadastrada para o evento.</p>
+    }
+  </ul>
+  <div style="margin-bottom: 20px;">
+  <a routerLink="/home" style="color: purple; text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;">
+    ← Voltar para o Dashboard
+  </a>
+</div>
+</div>
