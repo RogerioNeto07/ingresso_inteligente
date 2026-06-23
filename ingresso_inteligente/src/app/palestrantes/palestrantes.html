@@ -1,0 +1,20 @@
+<div style="max-width: 800px; margin: 20px auto; font-family: sans-serif;">
+  <h2>Palestrantes Confirmados — Angular Conf 2026</h2>
+
+  <div style="display: grid; gap: 20px;">
+    @for (p of palestrantes; track p.id) {
+      <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px; display: flex; gap: 15px; background: white;">
+        <img [src]="p.foto" [alt]="p.nome" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;" />
+        <div>
+          <h3 style="margin: 0; color: purple;">{{ p.nome }}</h3>
+          <small style="color: #666;">{{ p.cargo }} na <strong>{{ p.empresa }}</strong></small>
+          <p style="margin: 10px 0 5px 0;"><strong>Palestra:</strong> {{ p.temaPalestra }}</p>
+          <small style="background: #eee; padding: 3px 8px; border-radius: 4px; font-size: 12px;">Trilha: {{ p.trilha }}</small>
+          <small style="background: #f3e5f5; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-left: 5px;">Dia {{ p.dia }} às {{ p.horario }}</small>
+        </div>
+      </div>
+    } @empty {
+      <p>Carregando palestrantes...</p>
+    }
+  </div>
+</div>
