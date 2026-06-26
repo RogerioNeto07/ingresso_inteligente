@@ -1,6 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PalestranteService, Palestrante } from '../palestrante';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PalestranteService, Palestrante } from './palestrante-service';
 
 @Component({
   selector: 'app-palestrantes',
@@ -11,16 +12,21 @@ import { PalestranteService, Palestrante } from '../palestrante';
 })
 export class PalestrantesComponent implements OnInit {
   private palestranteService = inject(PalestranteService);
+  private destroyRef = inject(DestroyRef);
   palestrantes: Palestrante[] = [];
 
   ngOnInit() {
-    this.palestranteService.buscarPalestrantes().subscribe({
-      next: (dados) => {
-        this.palestrantes = dados;
-      },
-      error: (err) => {
-        console.error('Erro ao buscar palestrantes:', err);
-      }
-    });
+    this.palestranteService.buscarPalestrantes()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (dados) => {
+          this.palestrantes = dados;
+        },
+        error: (err) => {
+          console.error('Este erro não deve aparecer porque o catchError já tratou!', err);
+        }
+      });
   }
 }
