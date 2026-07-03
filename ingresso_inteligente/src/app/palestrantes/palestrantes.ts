@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { PalestranteService, Palestrante } from './palestrante-service';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
+import { PalestranteService } from '../palestrantes/palestrante-service';
 
 @Component({
   selector: 'app-palestrantes',
@@ -10,23 +11,22 @@ import { PalestranteService, Palestrante } from './palestrante-service';
   templateUrl: './palestrantes.html',
   styleUrl: './palestrantes.css'
 })
-export class PalestrantesComponent implements OnInit {
+export class PalestrantesComponent {
   private palestranteService = inject(PalestranteService);
-  private destroyRef = inject(DestroyRef);
-  palestrantes: Palestrante[] = [];
 
-  ngOnInit() {
-    this.palestranteService.buscarPalestrantes()
-      .pipe(
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe({
-        next: (dados) => {
-          this.palestrantes = dados;
-        },
-        error: (err) => {
-          console.error('Este erro não deve aparecer porque o catchError já tratou!', err);
-        }
-      });
+  termoBusca = signal<string>('');
+
+  palestrantes = toSignal(
+    toObservable(this.termoBusca).pipe(
+      debounceTime(500),
+      distinctUntilChanged(),
+      switchMap((termo) => this.palestranteService.buscarPalestrantes(termo))
+    ),
+    { initialValue: [] }
+  );
+
+  onDigitacao(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.termoBusca.set(input.value);
   }
 }

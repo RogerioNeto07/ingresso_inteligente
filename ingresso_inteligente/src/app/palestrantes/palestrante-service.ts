@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap, map, catchError, of } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, tap, catchError, of } from 'rxjs';
 
 export interface Palestrante {
   id: number;
@@ -21,19 +21,21 @@ export interface Palestrante {
 })
 export class PalestranteService {
   private http = inject(HttpClient);
-  
   private apiUrl = 'http://localhost:3001/api/palestrantes';
 
-  buscarPalestrantes(): Observable<Palestrante[]> {
-    return this.http.get<Palestrante[]>(this.apiUrl).pipe(
+  buscarPalestrantes(termo: string = ''): Observable<Palestrante[]> {
+    let params = new HttpParams();
+    
+    if (termo.trim()) {
+      params = params.set('campo', 'nome').set('valor', termo.trim());
+    }
+
+    return this.http.get<Palestrante[]>(this.apiUrl, { params }).pipe(
       tap((dados) => {
-        console.log(`Auditoria: Quantidade de palestrantes recebidos da API: ${dados.length}`);
-      }),
-      map((dados) => {
-        return dados.filter(p => p.empresa && p.empresa.trim().toLowerCase() === 'globo');
+        console.log(`Recebidos: ${dados.length}`);
       }),
       catchError((erro) => {
-        console.error('Rota de Escape: A API falhou ou está offline! Detalhes:', erro.message);
+        console.error('Rota de Escape: Erro na busca. Detalhes:', erro.message);
         return of([]);
       })
     );
